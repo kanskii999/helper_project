@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:helper_project/models/recipe.dart';
+import 'package:helper_project/data/recipes_data.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -18,6 +20,18 @@ class _HomePageState extends State<HomePage> {
     "Десерты",
     "Быстро (до 15 минут)",
   ];
+
+  List<Recipe> get filteredRecipes {
+    if (selectedCategory == 'Все') {
+      return mockRecipes;
+    }
+    if (selectedCategory == 'Быстро (до 15 минут)') {
+      return mockRecipes.where((r) => r.cookTimeMinutes <= 15).toList();
+    } else {
+      return mockRecipes.where((r) => r.category == selectedCategory).toList();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -84,6 +98,75 @@ class _HomePageState extends State<HomePage> {
                       selectedCategory = category;
                     });
                   },
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.76,
+              ),
+              itemCount: filteredRecipes.length,
+              itemBuilder: (context, index) {
+                final recipe = filteredRecipes[index];
+                return Container(
+                  decoration: BoxDecoration(
+                    color: Color(0xFFFCFBF7),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(16),
+                        ),
+                        child: Image.network(
+                          recipe.imageUrl,
+                          width: double.infinity,
+                          height: 145,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Center(
+                                child: Icon(
+                                  Icons.restaurant,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                        ),
+                      ),
+
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                recipe.title,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const Spacer(),
+                              Text(
+                                "${recipe.cookTimeMinutes} мин",
+                                style: TextStyle(color: Colors.grey.shade600),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               },
             ),

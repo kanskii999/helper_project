@@ -19,6 +19,7 @@ class _AiChefPageState extends State<AiChefPage> {
     "Лук",
   ];
   Set<String> selectedProducts = {};
+  String? generatedRecipe;
 
   final TextEditingController controller = TextEditingController();
 
@@ -136,14 +137,32 @@ class _AiChefPageState extends State<AiChefPage> {
               width: double.infinity,
               height: 48,
               child: TextButton(
-                onPressed: () {},
+                onPressed: selectedProducts.isEmpty
+                    ? null
+                    : () {
+                        setState(() {
+                          generatedRecipe = selectedProducts.join(', ');
+                        });
+                      },
                 style: TextButton.styleFrom(
                   backgroundColor: const Color.fromARGB(255, 217, 131, 39),
                   foregroundColor: Colors.white,
+                  disabledBackgroundColor: Colors.grey.shade400,
                 ),
                 child: Text("Придумать рецепт (${selectedProducts.length})"),
               ),
             ),
+            const SizedBox(height: 16),
+            if (generatedRecipe != null)
+              Container(
+                padding: EdgeInsets.all(16),
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Color(0xFFFCFBF7),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(generatedRecipe!),
+              ),
           ],
         ),
       ),
